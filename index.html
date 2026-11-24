@@ -97,7 +97,7 @@ section{padding-block:clamp(56px,8vw,96px)}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
 .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .dish{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.dish canvas{display:block;width:100%;aspect-ratio:4/3;background:var(--tint)}
+.dish canvas,.dish .dphoto{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--tint)}
 .dish .trim{height:14px;background-size:auto 14px}
 .dish .txt{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
 .dish h3{font-size:1.4rem}
@@ -376,7 +376,7 @@ const WHATSAPP="353834472081";
 const DISHES=[
  {id:"paella",cat:"rice",name:"Paella",desc:"Saffron rice with prawns, clams, chicken and peppers. Made in the big pan.",tags:["Spanish","Signature"]},
  {id:"chicken",cat:"rice",name:"Arroz con pollo",desc:"Golden rice cooked with chicken, peas and red pepper.",tags:["Family favourite"]},
- {id:"kabsa",cat:"rice",name:"Kabsa",desc:"Spiced Arabian rice with tender chicken, toasted almonds and raisins.",tags:["Arabic","Halal"]},
+ {id:"kabsa",cat:"rice",photo:"kabsa-menu.jpg",name:"Kabsa",desc:"Spiced Arabian rice with tender chicken, toasted almonds and raisins.",tags:["Arabic","Halal"]},
  {id:"couscous",cat:"rice",name:"Couscous",desc:"Fluffy couscous with seven vegetables and chickpeas. Quick, done right.",tags:["Moroccan","Halal"]},
  {id:"mashawi",cat:"grill",name:"Grilled mashawi",desc:"Charcoal-style skewers of marinated meat, peppers and onion.",tags:["Grill","Halal"]},
  {id:"kefta",cat:"grill",name:"Moroccan meatballs",desc:"Kefta tagine: spiced meatballs slow-cooked in a rich tomato sauce with cumin, paprika and fresh parsley.",tags:["Moroccan","Halal"]},
@@ -538,10 +538,10 @@ function paint(cv,id,seed,base="#2a1c14",stripe="rgba(232,183,48,.05)"){const c=
 const qty={};DISHES.forEach(d=>qty[d.id]=0);
 const grid=document.getElementById("menuGrid"),rows=document.getElementById("rows");
 const stepper=(id,name)=>`<div class="step"><button type="button" aria-label="Fewer portions of ${name}" data-d="${id}" data-v="-1">−</button><output data-q="${id}">0</output><button type="button" aria-label="More portions of ${name}" data-d="${id}" data-v="1">+</button></div>`;
-grid.innerHTML=DISHES.map(d=>`<article class="dish" data-id="${d.id}" data-cat="${d.cat}"><canvas width="640" height="480" role="img" aria-label="Illustration of ${d.name}"></canvas><div class="trim" aria-hidden="true"></div><div class="txt"><h3>${d.name}</h3><p>${d.desc}</p><div class="tags">${d.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div><div class="foot"><span>Portions</span>${stepper(d.id,d.name)}</div></div></article>`).join("");
+grid.innerHTML=DISHES.map(d=>`<article class="dish" data-id="${d.id}" data-cat="${d.cat}">${d.photo?`<img class="dphoto" src="${d.photo}" alt="${d.name}" width="800" height="600" loading="lazy">`:`<canvas width="640" height="480" role="img" aria-label="Illustration of ${d.name}"></canvas>`}<div class="trim" aria-hidden="true"></div><div class="txt"><h3>${d.name}</h3><p>${d.desc}</p><div class="tags">${d.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div><div class="foot"><span>Portions</span>${stepper(d.id,d.name)}</div></div></article>`).join("");
 rows.innerHTML=DISHES.map(d=>`<div class="row" data-row="${d.id}"><span>${d.name}</span>${stepper(d.id,d.name)}</div>`).join("");
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const cv=e.target,i=DISHES.findIndex(d=>d.id===cv.dataset.art);paint(cv,cv.dataset.art,i*97+11);io.unobserve(cv)}}),{rootMargin:"300px"});
-grid.querySelectorAll(".dish").forEach(el=>{const cv=el.querySelector("canvas");cv.dataset.art=el.dataset.id;io.observe(cv)});
+grid.querySelectorAll(".dish").forEach(el=>{const cv=el.querySelector("canvas");if(!cv)return;cv.dataset.art=el.dataset.id;io.observe(cv)});
 paint(document.getElementById("storyArt"),"couscous",21,"#1d5e62","rgba(255,255,255,.05)");
 
 const tiles=document.getElementById("tiles");
