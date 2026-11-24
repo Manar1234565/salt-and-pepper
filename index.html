@@ -137,7 +137,7 @@ section{padding-block:clamp(56px,8vw,96px)}
 .cater li{margin-bottom:6px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .tile{margin:0;position:relative;border-radius:16px;overflow:hidden;border:3px solid var(--teal-l);box-shadow:inset 0 0 0 2px var(--saffron)}
-.tile canvas{display:block;width:100%;aspect-ratio:1/1;background:var(--tint)}
+.tile canvas,.tile img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:50% 50%;background:var(--tint)}
 .tile figcaption{position:absolute;left:10px;bottom:10px;background:rgba(23,16,11,.85);padding:4px 12px;border-radius:999px;font-family:var(--display);font-style:italic;font-size:.95rem}
 
 /* order */
@@ -545,8 +545,8 @@ grid.querySelectorAll(".dish").forEach(el=>{const cv=el.querySelector("canvas");
 paint(document.getElementById("storyArt"),"couscous",21,"#1d5e62","rgba(255,255,255,.05)");
 
 const tiles=document.getElementById("tiles");
-const TILE=[["paella","Paella for the table",5],["mashawi","Mashawi trays",44],["hummus","Hummus to share",8],["kabsa","Kabsa",13]];
-tiles.innerHTML=TILE.map(t=>`<figure class="tile"><canvas width="520" height="520" data-art="${t[0]}" data-seed="${t[2]}" role="img" aria-label="Illustration of ${t[1]}"></canvas><figcaption>${t[1]}</figcaption></figure>`).join("");
+const TILE=[["paella","Paella for the table",5],["mashawi","Mashawi trays",44],["hummus","Hummus to share",8],["kabsa","Kabsa",13,"kabsa.jpg"]];
+tiles.innerHTML=TILE.map(t=>`<figure class="tile">${t[3]?`<img src="${t[3]}" alt="${t[1]} with roast chicken, almonds and coriander" width="800" height="800" loading="lazy">`:`<canvas width="520" height="520" data-art="${t[0]}" data-seed="${t[2]}" role="img" aria-label="Illustration of ${t[1]}"></canvas>`}<figcaption>${t[1]}</figcaption></figure>`).join("");
 const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const c=e.target;paint(c,c.dataset.art,+c.dataset.seed,"#2a1c14","rgba(232,183,48,.05)");io2.unobserve(c)}}),{rootMargin:"300px"});
 tiles.querySelectorAll("canvas").forEach(c=>io2.observe(c));
 
