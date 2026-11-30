@@ -151,6 +151,7 @@ form{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start}
 .total{display:flex;justify-content:space-between;font-weight:700;margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
 .fields{display:grid;gap:14px}
 .card .send{width:100%;margin-top:16px;min-height:52px;font-size:1.05rem}
+.addr{margin-top:16px}
 .hint{margin:10px 0 0;font-size:.88rem;color:var(--muted)}
 .more summary{cursor:pointer;font-family:var(--display);font-weight:800;font-size:1.25rem;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}
 .more summary::-webkit-details-marker{display:none}
@@ -334,13 +335,14 @@ footer a{text-decoration:none}
 <section id="order" class="order"><div class="wrap">
   <div class="head">
     <div><p class="kicker">Order</p><h2>Request your meals</h2></div>
-    <p>Pick your portions and tap the green button. That's it: WhatsApp opens with your order ready to send.</p>
+    <p>Pick your portions, add your address and tap the green button. WhatsApp opens with your order ready to send.</p>
   </div>
   <form id="orderForm" novalidate>
     <div class="card">
       <h3>Dishes &amp; portions</h3>
       <div id="rows"></div>
       <div class="total"><span>Total portions</span><span id="total">0</span></div>
+      <label for="fAddr" class="addr">Delivery address<input id="fAddr" autocomplete="street-address" placeholder="Street, area, Eircode"></label>
       <p class="err" id="err" hidden></p>
       <a class="btn wa send" id="sendWa" href="https://wa.me/353834472081" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>Send order on WhatsApp</a>
       <p class="hint">Opens WhatsApp with your order already written. Just press send and we'll reply to confirm.</p>
@@ -356,7 +358,6 @@ footer a{text-decoration:none}
         <div id="daysWrap" hidden><label style="margin-bottom:6px">Delivery days</label><div class="days" id="days"></div></div>
         <label for="fGuests" id="guestsWrap" hidden>Number of guests<input id="fGuests" type="number" min="1" inputmode="numeric" placeholder="e.g. 25"></label>
         <label for="fName">Name<input id="fName" autocomplete="name" placeholder="Your name"></label>
-        <label for="fAddr">Address in Dublin<input id="fAddr" autocomplete="street-address" placeholder="Street, area, Eircode"></label>
         <label for="fDate">Preferred date<input id="fDate" type="date"></label>
         <label for="fNotes">Notes<textarea id="fNotes" placeholder="Allergies, spice level, halal, no onion…"></textarea></label>
       </div>
@@ -591,17 +592,19 @@ function buildOrder(){
   const kind=document.querySelector('input[name="kind"]:checked').value;
   const items=DISHES.filter(d=>qty[d.id]>0);
   if(!items.length&&kind!=="Catering / event")return{error:"Add at least one dish first (tap + on any dish)."};
+  if(!v("fAddr"))return{error:"Add your delivery address so we know where to bring it.",field:"fAddr"};
   const days=[...daysEl.querySelectorAll("input:checked")].map(i=>i.value);
   let t=`Hi Salt and Pepper! I'd like to order:\n\n`;
   if(items.length)t+=items.map(d=>`• ${d.name} × ${qty[d.id]}`).join("\n")+`\nTotal portions: ${items.reduce((a,d)=>a+qty[d.id],0)}\n`;
+  t+=`\nAddress: ${v("fAddr")}\n`;
   if(kind!=="One-off delivery")t+=`\nType: ${kind}\n`;
   if(kind==="Weekly meal prep"&&days.length)t+=`Days: ${days.join(", ")}\n`;
   if(kind==="Catering / event"&&v("fGuests"))t+=`Guests: ${v("fGuests")}\n`;
-  const extra=[["Name","fName"],["Address","fAddr"],["Preferred date","fDate"],["Notes","fNotes"]].filter(([,id])=>v(id)).map(([l,id])=>`${l}: ${v(id)}`);
+  const extra=[["Name","fName"],["Preferred date","fDate"],["Notes","fNotes"]].filter(([,id])=>v(id)).map(([l,id])=>`${l}: ${v(id)}`);
   if(extra.length)t+=`\n`+extra.join("\n")+`\n`;
   return{text:t}}
 function goWhatsApp(link,e){const o=buildOrder();
-  if(o.error){e.preventDefault();err.textContent=o.error;err.hidden=false;document.getElementById("menu").scrollIntoView({behavior:"smooth"});return}
+  if(o.error){e.preventDefault();err.textContent=o.error;err.hidden=false;if(o.field){const f=document.getElementById(o.field);f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>f.focus({preventScroll:true}),400)}else document.getElementById("menu").scrollIntoView({behavior:"smooth"});return}
   err.hidden=true;link.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(o.text)}`}
 sendWa.addEventListener("click",e=>goWhatsApp(sendWa,e));
 bag.addEventListener("click",e=>goWhatsApp(bag,e));
