@@ -2,7 +2,18 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Salt and Pepper</title>
+<title>Salt and Pepper | Home-cooked food delivery &amp; meal prep in Dublin</title>
+<meta name="description" content="Home-cooked paella, kabsa, couscous, Moroccan meatballs, mashawi and mezze, cooked fresh by Manar and Hajar and delivered across Dublin. Weekly meal prep and catering. Order on WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Salt and Pepper">
+<meta property="og:title" content="Salt and Pepper · Home cooking, delivered in Dublin">
+<meta property="og:description" content="Paella, kabsa, couscous, kefta, mashawi and mezze, cooked fresh and delivered across Dublin. Order on WhatsApp.">
+<meta property="og:image" content="/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Moroccan meatball tagine with the Salt and Pepper logo">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FoodEstablishment","name":"Salt and Pepper","description":"Home-cooked food delivery, weekly meal prep and catering in Dublin.","servesCuisine":["Moroccan","Middle Eastern","Spanish"],"telephone":"+353834472081","areaServed":{"@type":"City","name":"Dublin"},"address":{"@type":"PostalAddress","addressLocality":"Dublin","addressCountry":"IE"},"founder":[{"@type":"Person","name":"Manar Eddib"},{"@type":"Person","name":"Hajar Anouar"}],"hasMenu":{"@type":"Menu","hasMenuItem":[{"@type":"MenuItem","name":"Paella"},{"@type":"MenuItem","name":"Arroz con pollo"},{"@type":"MenuItem","name":"Kabsa"},{"@type":"MenuItem","name":"Couscous"},{"@type":"MenuItem","name":"Moroccan meatballs"},{"@type":"MenuItem","name":"Grilled mashawi"},{"@type":"MenuItem","name":"Healthy grilled burger"},{"@type":"MenuItem","name":"Vegetable soup"},{"@type":"MenuItem","name":"Hummus"},{"@type":"MenuItem","name":"Tabbouleh"}]}}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -568,7 +579,7 @@ function setQ(id,v){qty[id]=Math.max(0,Math.min(50,v));
   document.querySelector(`.dish[data-id="${id}"]`).classList.toggle("on",qty[id]>0);
   const t=Object.values(qty).reduce((a,b)=>a+b,0);
   document.getElementById("total").textContent=t;document.querySelectorAll("[data-count]").forEach(c=>c.textContent=t);
-  document.getElementById("bag").hidden=t===0}
+  document.getElementById("bag").hidden=t===0;saveOrder()}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(b)setQ(b.dataset.d,qty[b.dataset.d]+ +b.dataset.v)});
 
 /* menu tabs */
@@ -609,5 +620,25 @@ function goWhatsApp(link,e){const o=buildOrder();
 sendWa.addEventListener("click",e=>goWhatsApp(sendWa,e));
 bag.addEventListener("click",e=>goWhatsApp(bag,e));
 form.addEventListener("submit",e=>{e.preventDefault();sendWa.click()});
+
+/* remember the order in this browser so nothing is lost if the customer leaves */
+const SAVE_KEY="sp-order-v1",SAVED_FIELDS=["fAddr","fName","fDate","fNotes","fGuests"];
+let restoring=false;
+function saveOrder(){if(restoring)return;try{
+  const data={qty,kind:document.querySelector('input[name="kind"]:checked').value,days:[...daysEl.querySelectorAll("input:checked")].map(i=>i.value),fields:{},at:Date.now()};
+  SAVED_FIELDS.forEach(id=>data.fields[id]=document.getElementById(id).value);
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data))}catch(_){}}
+function restoreOrder(){let data;try{data=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch(_){return}
+  if(!data||Date.now()-(data.at||0)>14*864e5)return;
+  restoring=true;
+  DISHES.forEach(d=>{const n=+((data.qty||{})[d.id])||0;if(n)setQ(d.id,n)});
+  SAVED_FIELDS.forEach(id=>{const v=(data.fields||{})[id];if(typeof v==="string")document.getElementById(id).value=v});
+  const k=[...document.querySelectorAll('input[name="kind"]')].find(r=>r.value===data.kind);if(k)k.checked=true;
+  (data.days||[]).forEach(n=>{const c=document.getElementById("day-"+n);if(c)c.checked=true});
+  syncKind();
+  if(k&&k.value!=="One-off delivery"||["fName","fDate","fNotes"].some(id=>document.getElementById(id).value))document.getElementById("more").open=true;
+  restoring=false}
+form.addEventListener("input",saveOrder);form.addEventListener("change",saveOrder);
+restoreOrder();
 </script>
 </body></html>
