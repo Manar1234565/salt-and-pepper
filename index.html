@@ -100,7 +100,7 @@ section{padding-block:clamp(56px,8vw,96px)}
 .letter p{font-size:1.06rem;margin:0 0 16px;max-width:58ch}
 .sign{font-family:var(--display);font-style:italic;font-size:1.35rem;color:var(--saffron);margin-top:22px}
 .photo{margin:0;display:flex;flex-direction:column;gap:10px}
-.photo canvas{width:100%;flex:1;min-height:280px;object-fit:cover;border-radius:6px;background:var(--tint);display:block}
+.photo video{width:100%;flex:1;min-height:280px;object-fit:cover;border-radius:6px;background:var(--tint);display:block}
 .photo figcaption{font-size:.92rem;color:var(--muted)}
 .photo figcaption b{font-family:var(--display);font-style:italic;color:var(--ink)}
 
@@ -297,7 +297,7 @@ footer a{text-decoration:none}
     <p class="sign">Manar &amp; Hajar</p>
   </article>
   <figure class="photo">
-    <canvas id="storyArt" width="900" height="760" role="img" aria-label="Illustration of couscous with vegetables and chickpeas"></canvas>
+    <video id="storyVideo" src="couscous.mp4" poster="couscous-poster.jpg" width="480" height="640" autoplay muted loop playsinline preload="metadata" aria-label="Our couscous with meat, carrots and caramelised onions"></video>
     <figcaption><b>Above:</b> our Moroccan couscous. Quick to make, and done right.</figcaption>
   </figure>
 </div></section>
@@ -563,7 +563,7 @@ grid.innerHTML=DISHES.map(d=>`<article class="dish" data-id="${d.id}" data-cat="
 rows.innerHTML=DISHES.map(d=>`<div class="row" data-row="${d.id}"><span>${d.name}</span>${stepper(d.id,d.name)}</div>`).join("");
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const cv=e.target,i=DISHES.findIndex(d=>d.id===cv.dataset.art);paint(cv,cv.dataset.art,i*97+11);io.unobserve(cv)}}),{rootMargin:"300px"});
 grid.querySelectorAll(".dish").forEach(el=>{const cv=el.querySelector("canvas");if(!cv)return;cv.dataset.art=el.dataset.id;io.observe(cv)});
-paint(document.getElementById("storyArt"),"couscous",21,"#1d5e62","rgba(255,255,255,.05)");
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){const v=document.getElementById("storyVideo");v.autoplay=false;v.pause();v.controls=true}
 
 const tiles=document.getElementById("tiles");
 const TILE=[["paella","Paella for the table",5],["mashawi","Mashawi trays",44,"mashawi.jpg","with grilled meat and chicken skewers, parsley and salad"],["hummus","Hummus to share",8],["kabsa","Kabsa",13,"kabsa.jpg","with roast chicken, almonds and coriander"]];
